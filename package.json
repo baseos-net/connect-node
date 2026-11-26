@@ -1,0 +1,29 @@
+{
+  "name": "@baseos-net/connect-node",
+  "version": "1.0.0",
+  "description": "Kết nối website Node.js / Next.js với Base OS — CLI một lệnh + bộ nhận lệnh",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "baseos-connect": "./bin/baseos-connect.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./signer": "./src/signer.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "private": true,
+  "keywords": [
+    "baseos",
+    "connect",
+    "hmac",
+    "cms"
+  ]
+}

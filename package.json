@@ -1,9 +1,18 @@
 {
   "name": "@baseos-net/connect-node",
   "version": "1.0.0",
-  "description": "Kết nối website Node.js / Next.js với Base OS — CLI một lệnh + bộ nhận lệnh",
+  "description": "BaseOS Connect for Node.js / Next.js — one-command CLI + HMAC receiver",
   "license": "MIT",
   "type": "module",
+  "homepage": "https://baseos.net/connect",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baseos-net/connect-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/baseos-net/connect-node/issues"
+  },
+  "author": "BaseOS <https://baseos.net>",
   "bin": {
     "baseos-connect": "./bin/baseos-connect.js"
   },
@@ -24,6 +33,8 @@
     "baseos",
     "connect",
     "hmac",
-    "cms"
+    "cms",
+    "nextjs",
+    "seo"
   ]
 }

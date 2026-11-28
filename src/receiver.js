@@ -17,13 +17,15 @@ const json = (body, status = 200) =>
  * Bộ nhận lệnh BaseOS Connect theo chuẩn Web Request/Response.
  *
  * Next.js (App Router) — app/baseos/[...path]/route.js:
- *   const receiver = createReceiver({ upsert, setState, fetch });
+ *   const receiver = createReceiver({ upsert, setState, fetch, find, resolveUrl, rotate });
  *   export { receiver as GET, receiver as POST };
  *
  * handlers.upsert(data) → { remote_id, url, status } ; setState(remoteId, state) ; fetch(remoteId)
+ * Optional 2.1: find(data), resolveUrl(data), rotate(data) — options.defaults áp trong upsert phía site.
  */
 export function createReceiver(handlers = {}, options = {}) {
-  const secret = () => options.secret ?? process.env.BASEOS_CONNECT_SECRET ?? "";
+  let runtimeSecret = options.secret ?? process.env.BASEOS_CONNECT_SECRET ?? "";
+  const secret = () => options.secret ?? runtimeSecret;
   const connectionId = () => options.connectionId ?? process.env.BASEOS_CONNECTION_ID ?? "";
   const flavor = options.flavor ?? "node";
   const seen = new Map();
@@ -34,7 +36,15 @@ export function createReceiver(handlers = {}, options = {}) {
     flavor,
     receiver_version: VERSION,
     protocol_supported: ["2.1", "2.0"],
-    features: ["post.upsert", "post.set_state", "post.fetch"],
+    features: [
+      "post.upsert",
+      "post.set_state",
+      "post.fetch",
+      "post.find",
+      "site.resolve_url",
+      "connection.rotate",
+      "fields_mask",
+    ],
     time: new Date().toISOString(),
   });
 
@@ -84,6 +94,23 @@ export function createReceiver(handlers = {}, options = {}) {
         case "post.fetch":
           result = await need(handlers.fetch, "fetch")(String(data.remote_id || ""));
           break;
+        case "post.find":
+          result = await need(handlers.find, "find")(data);
+          break;
+        case "site.resolve_url":
+          result = await need(handlers.resolveUrl, "resolveUrl")(data);
+          break;
+        case "connection.rotate": {
+          const next = String(data.new_secret || "");
+          if (next.length < 16) throw new ReceiverError("post.invalid", "new_secret không hợp lệ.");
+          if (typeof handlers.rotate === "function") {
+            result = await handlers.rotate(data);
+          } else {
+            runtimeSecret = next;
+            result = { ok: true, rotated: true, persisted: false };
+          }
+          break;
+        }
         default:
           throw new ReceiverError("protocol.unsupported_command", `Lệnh không hỗ trợ: ${type}`);
       }

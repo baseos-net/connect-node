@@ -28,7 +28,6 @@
     "src",
     "README.md"
   ],
-  "private": true,
   "keywords": [
     "baseos",
     "connect",

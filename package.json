@@ -14,7 +14,7 @@
   },
   "author": "BaseOS <https://baseos.net>",
   "bin": {
-    "baseos-connect": "./bin/baseos-connect.js"
+    "baseos-connect": "bin/baseos-connect.js"
   },
   "exports": {
     ".": "./src/index.js",
